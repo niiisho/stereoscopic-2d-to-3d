@@ -1,0 +1,17 @@
+torch
+transformers
+opencv-python
+pillow
+diffusers
+numpy
+addict
+einops
+evo
+omegaconf
+huggingface_hub
+imageio
+trimesh
+plyfile
+pycolmap
+safetensors
+moviepy==1.0.3
