@@ -1,0 +1,14 @@
+Depth-Anything-3/
+__pycache__/
+*.pyc
+.venv/
+frames/
+stereo/
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.pt
+*.pth
+*.onnx
+*.safetensors
