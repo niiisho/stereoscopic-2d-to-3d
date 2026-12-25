@@ -1,20 +1,38 @@
 # 2D-to-3D Stereoscopic Video Pipeline
 
-A Python prototype that converts standard 2D video into stereoscopic 3D video using **Depth Anything V3** for monocular depth estimation. Built to explore accessible 3D cinema playback at home and validated on VR headset hardware.
-
-<!-- Optional: add a side-by-side preview image or GIF here -->
-<!-- ![Preview](assets/preview.png) -->
+Converts standard 2D video into Side-by-Side (SBS) stereoscopic 3D video using **Depth Anything V3** (`DA3MONO-LARGE`), built for home 3D viewing and tested on VR headset hardware.
 
 ## How It Works
+1. **Frame Extraction:** Extracts video frames with OpenCV.
+2. **Depth to Disparity:** Runs batched inference with `depth-anything/DA3MONO-LARGE`, inverts depth to disparity, and normalizes via 2nd–98th percentile clipping.
+3. **Temporal Smoothing:** Applies exponential moving average (`--smooth 0.7`) across frames to reduce depth flicker.
+4. **Stereo Synthesis & Encoding:** Generates left/right views via `cv2.remap`, stacks them Side-by-Side, and encodes the MP4 with `ffmpeg` (`libx264`, original audio preserved).
 
-1. Extracts frames from an input 2D video.
-2. Estimates per-frame depth maps using **Depth Anything V3**.
-3. Synthesizes stereoscopic left/right views from each frame and its depth map.
-4. Reassembles the output into a stereoscopic 3D video playable in VR video players.
+## Local Usage
+Requires Python 3.10+, a CUDA GPU (recommended), and `ffmpeg`.
 
-## Repository Structure
+```bash
+git clone https://github.com/niiisho/2d-to-3d-video-pipeline.git
+cd 2d-to-3d-video-pipeline
+bash setup.sh
+python convert.py path/to/video.mp4 -o output_3d.mp4
+```
 
-```text
-.
-├── <install_script>       # Installs required Python packages and dependencies
-└── <convert_script.py>    # Runs the 2D-to-3D depth estimation and stereo conversion
+## Google Colab Usage
+Run in a GPU notebook cell:
+
+```bash
+!git clone https://github.com/niiisho/2d-to-3d-video-pipeline.git
+%cd 2d-to-3d-video-pipeline
+!bash setup.sh
+!python convert.py /content/movie_clip.mp4 -o /content/output_3d.mp4
+```
+
+## Options
+- `--process-res 756` — Depth resolution (`504`, `756`, or `1008`)
+- `--batch-size 4` — Frames per GPU batch (lower if out of memory)
+- `--strength 0.03` — Stereo depth as fraction of width (`0.02`–`0.04`)
+- `--convergence 0.5` — Zero-parallax plane (lower = more pop-out)
+- `--smooth 0.7` — Frame-to-frame smoothing (`1.0` = off)
+
+Play `output_3d.mp4` on a VR headset in **3D Full Side-by-Side (SBS)** mode.
